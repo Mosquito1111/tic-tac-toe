@@ -1,19 +1,17 @@
-# include <stdio.h>
-# include <stdlib.h>
-# include <time.h>
+#include "ai.h"
+#include "board.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
 
-void spawn(int board[3][3]);
 void move(int board[3][3]);
-int is_gameover(int board[3][3]);
 void draw(int board[3][3]);
-void normal_move(int board[3][3]);
 
 int main()
 {
 	srand((unsigned int)time(NULL));
 	while(1){
 	int board[3][3]={0};
-	int i,j;
 	
 	printf("+---+---+---+\n");
 	printf("| 1 | 2 | 3 |\n");
@@ -34,7 +32,11 @@ int main()
 	
 	while(1){
 		printf("Select difficulty level(easy:1/normal:2/hard:3):");
-		scanf("%d",&difficulty);
+		if (scanf("%d", &difficulty) != 1) {
+			while (getchar() != '\n');          
+			printf("please input a number!\n");
+			continue;
+    	}
 		if(difficulty==1){
 			break; 
 		}
@@ -42,7 +44,7 @@ int main()
 			break;
 		}
 		else if(difficulty==3){
-			printf("Coming soon :)\n");
+			break;
 		}
 		else{
 			printf("please input 1/2/3 to select difficulty level !\n");
@@ -101,7 +103,7 @@ int main()
 				normal_move(board);
 			}
 			else if(difficulty==3){
-				printf("Coming soon :)");
+				best_move(board);
 			}
 			draw(board);
 			state=is_gameover(board);
@@ -144,40 +146,10 @@ void move(int board[3][3]){
 			continue;
 		}
 		else{
-			if(input==1&&board[0][0]==0){
-				board[0][0]=1; //human is 1,computer is -1 
-				break;
-			}
-			else if(input==2&&board[0][1]==0){
-				board[0][1]=1;
-				break;
-			}
-			else if(input==3&&board[0][2]==0){
-				board[0][2]=1;
-				break;
-			}
-			else if(input==4&&board[1][0]==0){
-				board[1][0]=1;
-				break;
-			}
-			else if(input==5&&board[1][1]==0){
-				board[1][1]=1;
-				break;
-			}
-			else if(input==6&&board[1][2]==0){
-				board[1][2]=1;
-				break;
-			}
-			else if(input==7&&board[2][0]==0){
-				board[2][0]=1;
-				break;
-			}
-			else if(input==8&&board[2][1]==0){
-				board[2][1]=1;
-				break;
-			}
-			else if(input==9&&board[2][2]==0){
-				board[2][2]=1;
+			int r=(input-1)/3;				
+			int c=(input-1)%3;
+			if(board[r][c]==EMPTY){
+				board[r][c]=HUMAN;
 				break;
 			}
 			else{
@@ -188,139 +160,15 @@ void move(int board[3][3]){
 	}	
 }
 
-int is_gameover(int board[3][3]){
-	int i,j,win=0;
-	for(i=0;i<3;i++){
-		if(board[i][0]==board[i][1]&&board[i][1]==board[i][2]&&board[i][0]!=0){
-			win=1;
-		}
-	}
-	for(j=0;j<3;j++){
-		if(board[0][j]==board[1][j]&&board[1][j]==board[2][j]&&board[0][j]!=0){
-			win=1;
-		}
-	}
-	if(board[0][0]==board[1][1]&&board[1][1]==board[2][2]&&board[0][0]!=0){
-		win=1;
-	}
-	if(board[0][2]==board[1][1]&&board[1][1]==board[2][0]&&board[0][2]!=0){
-		win=1;
-	}
-	
-	if(win==1){
-		return 1;	//win
-	}
-	else{
-		for(i=0;i<3;i++){
-			for(j=0;j<3;j++){
-				if(board[i][j]==0)
-				return 0;	//countinue 
-			}
-		}
-		return 2;	//draw 
-	} 
-}
-
-void spawn(int board[3][3]){
-	int count=0;
-	int i,j; 
-	int empty[9];
-	for(i=0;i<3;i++){
-		for(j=0;j<3;j++){
-			if(board[i][j]==0){
-				empty[count]=i*3+j;	//coordinates -> index 
-				count++; 
-			}
-		}
-	}
-	int index=rand()%count;	
-	int choose=empty[index];
-	
-	int r=choose/3;				//index -> coordinates
-	int c=choose%3;
-	board[r][c]=-1; 
-}
-
-void normal_move(int board[3][3]){
-	int count=0;
-	int i,j,r,c; 
-	int empty[9];
-	for(i=0;i<3;i++){
-		for(j=0;j<3;j++){
-			if(board[i][j]==0){
-				
-				board[i][j]=-1;		
-				for(r=0;r<3;r++){
-					if(board[r][0]==board[r][1]&&board[r][1]==board[r][2]&&board[r][0]==-1){
-						return;
-					}
-				}
-				for(c=0;c<3;c++){
-					if(board[0][c]==board[1][c]&&board[1][c]==board[2][c]&&board[0][c]==-1){
-						return;
-					}
-				}
-				
-				if(board[0][0]==board[1][1]&&board[1][1]==board[2][2]&&board[0][0]==-1){
-					return;
-				}
-				if(board[0][2]==board[1][1]&&board[1][1]==board[2][0]&&board[0][2]==-1){
-					return;
-				} 
-				board[i][j]=0;
-				
-				board[i][j]=1; 
-				for(r=0;r<3;r++){
-					if(board[r][0]==board[r][1]&&board[r][1]==board[r][2]&&board[r][0]==1){
-						board[i][j]=-1;
-						return;
-					}
-				}
-				for(c=0;c<3;c++){
-					if(board[0][c]==board[1][c]&&board[1][c]==board[2][c]&&board[0][c]==1){
-						board[i][j]=-1;
-						return;
-					}
-				}
-				
-				if(board[0][0]==board[1][1]&&board[1][1]==board[2][2]&&board[0][0]==1){
-					board[i][j]=-1;
-					return;
-				}
-				if(board[0][2]==board[1][1]&&board[1][1]==board[2][0]&&board[0][2]==1){
-					board[i][j]=-1;
-					return;
-				} 
-				board[i][j]=0;
-			}	
-		}
-	}
-	for(i=0;i<3;i++){
-		for(j=0;j<3;j++){
-			if(board[i][j]==0){
-				empty[count]=i*3+j;	//coordinates -> index 
-				count++; 
-			}
-		}
-	}
-	int index=rand()%count;	
-	int choose=empty[index];
-	
-	r=choose/3;				//index -> coordinates
-	c=choose%3;
-	board[r][c]=-1; 
-}
-
-
 void draw(int board[3][3]){
-	char symbol[4][4];
+	char symbol[3][3];
 	int i,j;
 	for(i=0;i<3;i++){
 		for(j=0;j<3;j++){
-			if(board[i][j]==1){
+			if(board[i][j]==HUMAN){
 				symbol[i][j]='x';
 			}
-			else if(board[i][j]==-1){
+			else if(board[i][j]==AI){
 				symbol[i][j]='o';
 			}
 			else{
@@ -337,4 +185,3 @@ void draw(int board[3][3]){
 	printf("| %c | %c | %c |\n",symbol[2][0],symbol[2][1],symbol[2][2]);
 	printf("+---+---+---+\n");
 }
-
